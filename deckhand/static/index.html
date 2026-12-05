@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e0e10">
+  <meta name="color-scheme" content="dark">
+  <title>Deckhand | Live</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" type="module"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <aside class="rail">
+    <a class="logo" href="#booth" aria-label="Deckhand Live">D</a>
+    <nav aria-label="Main navigation">
+      <a href="#booth" aria-current="page"><svg aria-hidden="true"><use href="/static/icons.svg#radio"/></svg>Live</a>
+      <a href="#library"><svg aria-hidden="true"><use href="/static/icons.svg#library-big"/></svg>Library</a>
+      <a href="#history"><svg aria-hidden="true"><use href="/static/icons.svg#archive"/></svg>Crate</a>
+    </nav>
+  </aside>
+  <header class="mast">
+    <div class="mast-brand"><a href="#booth">Deckhand</a><span class="live-badge" id="live-state"><i></i><span id="live-label">Connecting</span></span><span class="mono dim live-tools" id="set-time"></span></div>
+    <div class="input-status live-tools">
+      <span id="mic-status">Connecting</span>
+      <span class="meter" id="input-meter" aria-hidden="true"><i></i><i></i></span>
+      <span class="mono" id="mic-reading"></span>
+    </div>
+    <div class="mast-tools live-tools">
+      <div class="segmented" role="group" aria-label="Song identification">
+        <button id="library-mode" type="button" aria-pressed="false">Library</button>
+        <button id="shazam-mode" type="button" aria-pressed="false">+ Shazam</button>
+      </div>
+      <button class="icon-button settings-trigger" type="button" aria-label="Booth settings"><svg aria-hidden="true"><use href="/static/icons.svg#sliders-horizontal"/></svg></button>
+    </div>
+    <a class="mini-player" id="mini-player" href="#booth" hidden>
+      <strong id="mini-title"></strong><span class="mono dim" id="mini-stats"></span>
+      <span class="mini-cue" id="mini-cue" hidden><span id="mini-cue-label"></span> <strong class="mono signal" id="mini-cue-time"></strong></span>
+    </a>
+  </header>
+  <main id="main" tabindex="-1">
+    <section id="booth" class="live-layout" aria-label="Live booth">
+      <div class="monitor">
+        <div class="phone-status">
+          <span class="live-badge" id="phone-live-state"><i></i><span id="phone-live-label">Connecting</span></span>
+          <span class="mono dim" id="phone-set-time"></span>
+          <span class="dim" id="phone-match"></span>
+          <button type="button" class="icon-button settings-trigger" aria-label="Booth settings"><svg aria-hidden="true"><use href="/static/icons.svg#sliders-horizontal"/></svg></button>
+        </div>
+        <section class="panel on-air" aria-labelledby="track-title">
+          <div class="split now-status"><span class="eyebrow" id="track-status">Now playing</span><span class="match-pill" id="track-match" hidden></span></div>
+          <div class="now-main">
+            <div class="now-copy">
+              <h1 id="track-title">Connecting to Deckhand</h1>
+              <p class="artist" id="track-artist" hidden></p>
+              <p class="artist phone-artist" id="phone-artist" hidden></p>
+              <div class="tags" id="track-tags" hidden></div>
+              <p class="dim track-detail" id="track-detail" hidden></p>
+            </div>
+            <div id="now-cover" hidden></div>
+          </div>
+        </section>
+        <section class="metrics" aria-label="Track analysis">
+          <div class="panel metric tempo"><h2 class="eyebrow">BPM</h2><p class="mono" id="bpm">-</p><span class="dim metric-detail" id="bpm-detail"></span></div>
+          <div class="panel metric key"><h2 class="eyebrow">Key</h2><p class="mono" id="key">-</p><span class="dim metric-detail" id="key-detail"></span></div>
+          <div class="panel metric energy"><h2 class="eyebrow">Energy</h2><p class="mono" id="energy">-</p><div id="energy-steps" class="energy-steps" aria-hidden="true"></div></div>
+          <div class="panel metric section-stat"><h2 class="eyebrow">Section</h2><p class="section-value" id="current-section">-</p><span class="dim metric-detail" id="section-detail"></span></div>
+        </section>
+        <section class="panel structure" aria-label="Track structure and cues">
+          <div class="split structure-head"><h2 class="eyebrow">Structure &amp; cues</h2><span class="mono soft" id="play-time"></span></div>
+          <div id="live-wave"></div>
+        </section>
+        <div class="timing">
+          <section class="panel beat-card" id="beat-strip" aria-label="Beat grid">
+            <div class="split"><h2 class="eyebrow">Bar · Beat</h2><strong class="mono" id="bar-beat">-</strong></div>
+            <div class="beat-grid" id="beat-grid" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <p class="dim" id="beat-detail">Waiting for a steady pulse</p>
+          </section>
+          <section class="panel cue-card" aria-label="Next cue">
+            <div class="split cue-head"><h2 class="eyebrow" id="cue-heading">Next cue</h2><span class="dim" id="following-cue"></span></div>
+            <div class="split cue-main"><strong id="cue-label">Waiting for a track</strong><strong class="mono signal" id="cue-time">-</strong></div>
+            <div class="progress cue-progress" role="progressbar" aria-label="Progress to next cue"><span id="cue-progress"></span></div>
+            <div class="phone-beats"><div class="beat-grid" id="phone-beat-grid" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span class="mono" id="phone-bar-beat">-</span></div>
+            <div class="split dim"><span id="cue-detail"></span><span id="phone-following-cue"></span></div>
+          </section>
+        </div>
+        <div id="played-before" class="played-before" hidden></div>
+      </div>
+      <section class="panel up-next" aria-labelledby="next-tracks">
+        <div class="split up-head">
+          <h2 id="next-tracks" tabindex="-1">Up next</h2>
+          <div class="segmented" role="group" aria-label="Recommendation source">
+            <button type="button" data-picks="library" aria-pressed="true">Library <span id="pick-count"></span></button>
+            <button type="button" data-picks="discover" aria-pressed="false">Discover <span id="discover-count"></span></button>
+          </div>
+        </div>
+        <h3 class="eyebrow energy-heading" id="energy-heading">Energy direction</h3>
+        <div class="switch" role="group" aria-labelledby="energy-heading">
+          <button type="button" data-direction="lower" aria-pressed="false" aria-controls="group-lower"><svg aria-hidden="true"><use href="/static/icons.svg#arrow-down"/></svg>Lower</button>
+          <button type="button" data-direction="hold" aria-pressed="false" aria-controls="group-hold"><svg aria-hidden="true"><use href="/static/icons.svg#arrow-right"/></svg>Hold</button>
+          <button type="button" data-direction="raise" aria-pressed="false" aria-controls="group-raise"><svg aria-hidden="true"><use href="/static/icons.svg#arrow-up"/></svg>Raise</button>
+        </div>
+        <div id="transition-learning" class="transition-learning" hidden>
+          <button type="button" id="transition-compare" class="text-button" aria-expanded="false" aria-controls="transition-panel">Compare tracks</button>
+          <section id="transition-panel" class="transition-panel" aria-labelledby="transition-heading" hidden>
+            <h3 id="transition-heading">Which track fits next?</h3>
+            <p id="transition-context" class="dim" hidden></p>
+            <ul id="transition-options" class="track-list"></ul>
+          </section>
+          <p id="transition-status" class="dim" role="status"></p>
+        </div>
+        <div id="recommendation-filters" class="recommendation-filters"></div>
+        <div id="energy-groups" class="energy-groups"></div>
+        <section id="discovery-panel" aria-labelledby="discovery-heading">
+          <div class="split discovery-head"><h3 class="eyebrow" id="discovery-heading">Discover · Outside your library</h3><button class="text-button" id="see-discovery" type="button" hidden></button></div>
+          <div id="discovery"></div>
+          <p class="dim chart-note" id="chart-note" hidden></p>
+        </section>
+      </section>
+    </section>
+    <section id="library" aria-labelledby="library-heading" hidden>
+      <div class="view-heading">
+        <div class="library-title"><h1 id="library-heading">Library</h1><p class="dim" id="library-count"></p></div>
+        <div class="library-actions">
+          <label class="search"><span class="sr-only">Search title, artist, key or BPM</span><svg aria-hidden="true"><use href="/static/icons.svg#search"/></svg><input type="search" id="search" placeholder="Search title, artist, key or BPM"></label>
+          <button class="primary" id="choose-files" type="button"><svg aria-hidden="true"><use href="/static/icons.svg#download"/></svg>Import</button>
+        </div>
+      </div>
+      <input type="file" id="files" multiple accept="audio/*,.aiff,.aif,.flac,.wav,.mp3,.m4a,.ogg,.opus,.aac" hidden>
+      <div id="library-filters" class="library-filters" role="group" aria-label="Library filters"></div>
+      <div class="panel import-banner" id="import-banner" hidden>
+        <strong id="import-label"></strong><span class="dim" id="import-status"></span>
+        <div class="progress" id="import-progress" role="progressbar" aria-label="Import analysis progress"><span></span></div><span class="mono soft" id="import-percent"></span>
+      </div>
+      <div class="import-errors" id="import-errors" hidden></div>
+      <div class="library-layout">
+        <div class="panel table-panel" id="collection" tabindex="0" role="region" aria-label="Library tracks"></div>
+        <section class="panel track-panel" id="track-panel" aria-label="Selected track and cues" hidden>
+          <div id="track-header"></div>
+          <div class="split library-wave-heading">
+            <h2 class="eyebrow">Sections &amp; cues</h2>
+            <div class="wave-legend" aria-label="Waveform frequencies">
+              <span class="wave-bass">Bass</span><span class="wave-mids">Mids</span><span class="wave-highs">Highs</span>
+            </div>
+          </div>
+          <div id="library-wave"></div>
+          <div class="split library-transport">
+            <button class="primary" id="library-play" type="button" disabled></button>
+            <span class="mono dim" id="library-audition-time"></span>
+          </div>
+          <audio id="library-audio" preload="none" hidden></audio>
+          <p class="dim library-audition-status" id="library-audition-status" role="status" hidden></p>
+          <div id="cue-list"></div>
+          <form id="cue-form">
+            <label class="cue-name"><span class="sr-only">Name this cue</span><input id="cue-input-label" required maxlength="80" placeholder="Name this cue"></label>
+            <button class="secondary" id="add-cue" type="submit"><svg aria-hidden="true"><use href="/static/icons.svg#plus"/></svg><span>Add cue at <b class="mono" id="cue-add-time">0:00.0</b></span></button>
+            <details class="cue-time-edit"><summary>Set cue time</summary><label>Time in seconds <input id="cue-input-time" type="number" min="0" step="0.01" inputmode="decimal" value="0" required></label></details>
+          </form>
+          <p id="cue-message" role="status" hidden></p>
+        </section>
+      </div>
+    </section>
+    <section id="history" aria-labelledby="history-heading" hidden>
+      <div class="view-heading"><h1 id="history-heading">Crate</h1>
+        <div class="segmented" role="group" aria-label="Crate date range">
+          <button data-range="set" aria-pressed="true">This set</button><button data-range="week" aria-pressed="false">Last 7 days</button><button data-range="all" aria-pressed="false">All sets</button>
+        </div>
+      </div>
+      <div class="history-layout">
+        <section class="panel history-panel">
+          <div class="split"><h2>Recently played</h2><span class="dim" id="history-count"></span></div>
+          <div class="energy-chart" id="energy-chart" hidden><div class="split dim"><span>Set energy</span><span class="mono" id="energy-range"></span></div><canvas id="energy-graph" role="img" aria-label="Set energy"></canvas></div>
+          <div id="recent"></div>
+          <div class="history-actions" id="history-actions" hidden>
+            <button class="row-button" id="show-history" type="button"></button>
+            <button class="row-button" id="export-history" type="button" hidden><svg aria-hidden="true"><use href="/static/icons.svg#download"/></svg>Export tracklist</button>
+          </div>
+        </section>
+        <section class="panel history-panel">
+          <div class="split"><h2>Saved discoveries</h2><span class="dim" id="saved-count"></span></div><div id="saved-list"></div>
+        </section>
+        <section class="panel history-panel taste-panel" aria-labelledby="taste-heading">
+          <h2 id="taste-heading">Your taste</h2><div id="taste"></div>
+        </section>
+      </div>
+    </section>
+    <div class="feedback" id="feedback" role="status" hidden></div>
+  </main>
+  <dialog id="settings" aria-labelledby="settings-heading">
+    <div class="split dialog-top"><h2 id="settings-heading">Booth settings</h2><form method="dialog"><button class="icon-button" type="submit" aria-label="Close settings"><svg aria-hidden="true"><use href="/static/icons.svg#x"/></svg></button></form></div>
+    <div class="recognition-strip" id="recognition-controls" hidden>
+      <div class="lookup-actions">
+        <label id="audio-input-control" hidden>Audio input<select id="audio-input" disabled></select></label>
+        <label id="mode-control" hidden>Song identification
+          <select id="recognition-mode" disabled><option value="auto">Library + automatic Shazam</option><option value="manual">Library + Shazam on demand</option><option value="local">Library only</option></select>
+        </label>
+      </div>
+      <div class="lookup-readout" aria-live="polite">
+        <p id="capture-source" hidden></p><p id="lookup-status" hidden></p><p id="lookup-help" hidden></p><p id="lookup-history" hidden></p>
+        <p id="recognition-library" hidden><span id="recognition-library-count"></span> <a href="#library" id="recognition-library-link" hidden>Open library</a></p>
+        <p id="model" hidden></p>
+      </div>
+      <button type="button" class="row-button" id="identify-now" disabled>Identify with Shazam</button>
+    </div>
+    <button class="row-button" id="fullscreen" type="button" hidden><svg aria-hidden="true"><use href="/static/icons.svg#expand"/></svg><span id="fullscreen-label">Full screen</span></button>
+  </dialog>
+</body>
+</html>
